@@ -6,6 +6,7 @@ import RouterList from '../components/RouterList';
 import RouterDetail from '../components/RouterDetail';
 import WifiScanWidget from '../components/WifiScanWidget';
 import AddSwitchModal from '../components/AddSwitchModal';
+import AddRouterModal from '../components/AddRouterModal';
 
 export default function Inventory() {
   const { logout ,user } = useAuth();
@@ -14,6 +15,7 @@ export default function Inventory() {
   const [selectedSwitchId, setSelectedSwitchId] = useState<number | null>(null);
   const [selectedRouterId, setSelectedRouterId] = useState<number | null>(null);
   const [isAddSwitchOpen, setIsAddSwitchOpen] = useState(false);
+  const [isAddRouterOpen, setIsAddRouterOpen] = useState(false);
 
   return (
     <div className="flex flex-col h-screen">
@@ -61,15 +63,26 @@ export default function Inventory() {
        />
      </div>
 
-        {/* Column 2: Routers */}
-        <div className="w-1/4 border-r p-4 overflow-y-auto bg-white">
-          <h2 className="font-bold mb-4">Routers</h2>
-          <RouterList 
-            switchId={selectedSwitchId} 
-            selectedId={selectedRouterId}
-            onSelect={setSelectedRouterId} 
-          />
-        </div>
+      {/* Column 2: Routers */}
+     <div className="w-1/4 border-r p-4 overflow-y-auto bg-white">
+       <div className="flex justify-between items-center mb-4">
+         <h2 className="font-bold">Routers</h2>
+         {/* Only show Add button if user is Admin AND a switch is actually selected */}
+         {user?.role === 'admin' && selectedSwitchId && (
+           <button 
+             onClick={() => setIsAddRouterOpen(true)}
+             className="text-sm bg-blue-100 text-blue-700 px-2 py-1 rounded hover:bg-blue-200"
+           >
+             + Add
+           </button>
+         )}
+       </div>
+       <RouterList 
+         switchId={selectedSwitchId} 
+         selectedId={selectedRouterId}
+         onSelect={setSelectedRouterId} 
+       />
+     </div>
 
         {/* Column 3: Details */}
         <div className="w-1/2 p-4 overflow-y-auto">
@@ -80,8 +93,13 @@ export default function Inventory() {
       
       {/* Modals */}
       <AddSwitchModal 
-      isOpen={isAddSwitchOpen} 
-      onClose={() => setIsAddSwitchOpen(false)} 
+        isOpen={isAddSwitchOpen} 
+        onClose={() => setIsAddSwitchOpen(false)} 
+      />
+      <AddRouterModal 
+        isOpen={isAddRouterOpen} 
+        onClose={() => setIsAddRouterOpen(false)}
+        selectedSwitchId={selectedSwitchId} // Pass down the selected switch!
       />
 
       {/* Floating Scan Widget */}
