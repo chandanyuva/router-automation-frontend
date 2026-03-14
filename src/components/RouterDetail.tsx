@@ -2,14 +2,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { useDeleteRouter } from '../hooks/useRouters';
+import { useDeleteRouter,useToggleRouterPower  } from '../hooks/useRouters';
 import EditRouterModal from './EditRouterModal';
+
 
 interface Props {
   routerId: number | null;
 }
 
 export default function RouterDetail({ routerId }: Props) {
+  const togglePowerMutation = useToggleRouterPower();
 
   const parseSecurityTypes = (input: string | string[] | null): string[] => {
     if (!input) return [];
@@ -91,6 +93,27 @@ export default function RouterDetail({ routerId }: Props) {
           <p className="text-gray-600">Position: {router.position_in_switch}</p>
         </div>
         
+        {/* POWER BUTTON */}
+        <div className="flex items-center space-x-3">
+         <span className="font-bold">Power:</span>
+         <button
+           onClick={() => togglePowerMutation.mutate({ 
+             id: router.id, 
+             action: router.power_status === 'on' ? 'off' : 'on' 
+           })}
+           disabled={togglePowerMutation.isPending}
+           className={`px-4 py-1 rounded font-bold text-white transition-colors ${
+             router.power_status === 'on' 
+               ? 'bg-green-500 hover:bg-green-600' 
+               : 'bg-red-500 hover:bg-red-600'
+           } disabled:opacity-50`}
+         >
+           {togglePowerMutation.isPending 
+             ? 'Toggling...' 
+             : router.power_status.toUpperCase()}
+         </button>
+       </div>
+
         {user?.role === 'admin' && (
           <div className="flex space-x-2">
             <button onClick={() => setIsEditModalOpen(true)} className="text-sm bg-yellow-100 text-yellow-700 px-2 py-1 rounded hover:bg-yellow-200">

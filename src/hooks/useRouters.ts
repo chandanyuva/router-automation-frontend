@@ -54,3 +54,19 @@ export const useDeleteRouter = () => {
     },
   });
 };
+
+// Toggle Router Power Hook
+export const useToggleRouterPower = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ id, action }: { id: number; action: 'on' | 'off' }) => {
+      return api.post(`/routers/${id}/power`, { action });
+    },
+    onSuccess: (_, variables) => {
+      // Invalidate the specific router and the general list to update the UI
+      queryClient.invalidateQueries({ queryKey: ['router', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['routers'] });
+    },
+  });
+};

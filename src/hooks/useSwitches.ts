@@ -40,3 +40,18 @@ export const useDeleteSwitch = () => {
     },
   });
 };
+
+// Toggle All Power Hook
+export const useToggleAllPower = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ id, action }: { id: number; action: 'on' | 'off' }) => {
+      return api.post(`/switches/${id}/power-all`, { action });
+    },
+    onSuccess: () => {
+      // Invalidate routers because their power status just changed!
+      queryClient.invalidateQueries({ queryKey: ['routers'] });
+    },
+  });
+};
