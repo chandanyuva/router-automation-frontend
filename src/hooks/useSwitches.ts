@@ -12,7 +12,7 @@ export const useSwitches = () => {
   });
 };
 
-
+// Add Switch Hook
 export const useAddSwitch = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -21,6 +21,21 @@ export const useAddSwitch = () => {
     },
     onSuccess: () => {
       // Invalidate the cache to automatically refresh the switch list
+      queryClient.invalidateQueries({ queryKey: ['switches'] });
+    },
+  });
+};
+
+// Delete Switch Hook
+export const useDeleteSwitch = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (id: number) => {
+      return api.delete(`/switches/${id}`);
+    },
+    onSuccess: () => {
+      // Invalidate the switches list to instantly remove the deleted switch from the UI
       queryClient.invalidateQueries({ queryKey: ['switches'] });
     },
   });
