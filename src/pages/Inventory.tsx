@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth, } from '../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import WifiStatusIndicator from '../components/WifiStatusIndicator';
 import SwitchList from '../components/SwitchList';
 import RouterList from '../components/RouterList';
 import RouterDetail from '../components/RouterDetail';
@@ -21,20 +22,29 @@ export default function Inventory() {
     <div className="flex flex-col h-screen">
       {/* Header */}
       <header className="bg-gray-800 text-white p-4 flex justify-between items-center">
-        <h1 className="text-xl font-bold">Router Automation Inventory</h1>
-        <div className="flex space-x-4">
-          {/* Conditionally render Admin Settings button */}
+        {/* Left: Title */}
+        <div className="flex-1">
+          <h1 className="text-xl font-bold">Router Automation Inventory</h1>
+        </div>
+
+        {/* Center: Live Wi-Fi Status */}
+        <div className="flex-1 flex justify-center">
+          <WifiStatusIndicator />
+        </div>
+
+        {/* Right: Actions */}
+        <div className="flex-1 flex justify-end space-x-4">
           {user?.role === 'admin' && (
             <button 
               onClick={() => navigate('/admin')} 
-              className="bg-blue-600 px-4 py-2 rounded hover:bg-blue-700"
+              className="bg-blue-600 px-4 py-2 rounded hover:bg-blue-700 transition-colors"
             >
               Admin Settings
             </button>
           )}
           <button 
             onClick={async () => { await logout(); navigate('/login'); }} 
-            className="bg-red-500 px-4 py-2 rounded hover:bg-red-600"
+            className="bg-red-500 px-4 py-2 rounded hover:bg-red-600 transition-colors"
           >
             Logout
           </button>
