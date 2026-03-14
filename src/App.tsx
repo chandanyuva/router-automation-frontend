@@ -3,6 +3,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 // We will build the Dashboard component in the next step
 import Inventory from './pages/Inventory'; 
+import AdminSettings from './pages/AdminSettings';
 
 function App() {
   return (
@@ -13,6 +14,12 @@ function App() {
         <Route path="/" element={
           <ProtectedRoute>
             <Inventory />
+          </ProtectedRoute>
+        } />
+        
+        <Route path="/admin" element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminSettings />
           </ProtectedRoute>
         } />
       </Routes>

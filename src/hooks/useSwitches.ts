@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { Switch } from '../types';
 
@@ -8,6 +8,20 @@ export const useSwitches = () => {
     queryFn: async () => {
       const res = await api.get<{ switches: Switch[] }>('/switches');
       return res.data.switches;
+    },
+  });
+};
+
+
+export const useAddSwitch = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { switch_node_ip: string; switch_node_mac: string }) => {
+      return api.post('/switches', data);
+    },
+    onSuccess: () => {
+      // Invalidate the cache to automatically refresh the switch list
+      queryClient.invalidateQueries({ queryKey: ['switches'] });
     },
   });
 };
