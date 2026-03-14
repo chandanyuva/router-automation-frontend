@@ -1,6 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import { useState, useEffect } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { useDeleteRouter } from '../hooks/useRouters';
+import EditRouterModal from './EditRouterModal';
 
 interface Props {
   routerId: number | null;
@@ -16,6 +19,9 @@ export default function RouterDetail({ routerId }: Props) {
   };
 
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const deleteRouterMutation = useDeleteRouter();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedBand, setSelectedBand] = useState<'2.4' | '5' | '6'>('5');
 
   // Fetch single router details
@@ -63,13 +69,38 @@ export default function RouterDetail({ routerId }: Props) {
     { key: '6', label: '6 GHz', dbSsid: router.wireless_ssid_6ghz },
   ];
 
+  const handleDelete = async () => {
+  if (window.confirm(`Are you sure you want to delete the ${router.manufacturer} ${router.model}?`)) {
+    try {
+      await deleteRouterMutation.mutateAsync(router.id);
+      // You might want to pass a callback to clear selectedRouterId in the parent here, 
+      // but invalidating the query will at least remove it from the list.
+    } catch (err: any) {
+      alert(err.response?.data?.error || 'Failed to delete router');
+    }
+  }
+};
+
   return (
     <div className="space-y-6">
       {/* Router Info Card */}
-      <div className="bg-white p-4 rounded shadow">
-        <h2 className="text-xl font-bold">{router.manufacturer} {router.model}</h2>
-        <p className="text-gray-600">Serial: {router.serial_number}</p>
-        <p className="text-gray-600">Position: {router.position_in_switch}</p>
+      <div className="bg-white p-4 rounded shadow flex justify-between items-start">
+        <div>
+          <h2 className="text-xl font-bold">{router.manufacturer} {router.model}</h2>
+          <p className="text-gray-600">Serial: {router.serial_number}</p>
+          <p className="text-gray-600">Position: {router.position_in_switch}</p>
+        </div>
+        
+        {user?.role === 'admin' && (
+          <div className="flex space-x-2">
+            <button onClick={() => setIsEditModalOpen(true)} className="text-sm bg-yellow-100 text-yellow-700 px-2 py-1 rounded hover:bg-yellow-200">
+              Edit
+            </button>
+            <button onClick={handleDelete} disabled={deleteRouterMutation.isPending} className="text-sm bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200">
+              Delete
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Band Selection */}
@@ -122,6 +153,12 @@ export default function RouterDetail({ routerId }: Props) {
           Connect to {selectedBand} GHz
         </button>
       </div>
+      <EditRouterModal 
+        key={router.id}
+        isOpen={isEditModalOpen} 
+        onClose={() => setIsEditModalOpen(false)} 
+        router={router} 
+      />
     </div>
   );
 }

@@ -9,6 +9,8 @@ interface AddRouterData {
   position_in_switch: number;
 }
 
+
+// Add Router
 export const useAddRouter = () => {
   const queryClient = useQueryClient();
   
@@ -19,6 +21,36 @@ export const useAddRouter = () => {
     onSuccess: (_, variables) => {
       // Invalidate specifically the routers for the switch we just added to
       queryClient.invalidateQueries({ queryKey: ['routers', variables.switch_node_id] });
+    },
+  });
+};
+
+// Update Router Hook
+export const useUpdateRouter = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      return api.put(`/routers/${id}`, data);
+    },
+    onSuccess: (_, variables) => {
+      // Invalidate both the specific router and the general routers list
+      queryClient.invalidateQueries({ queryKey: ['router', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['routers'] });
+    },
+  });
+};
+
+// Delete Router Hook
+export const useDeleteRouter = () => {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: async (id: number) => {
+      return api.delete(`/routers/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['routers'] });
     },
   });
 };
