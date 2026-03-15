@@ -14,11 +14,12 @@ export default function LiveLogsTerminal() {
   const [logs, setLogs] = useState<Log[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  // 1. Global Keyboard Shortcut (Ctrl+T)
+  // 1. Global Keyboard Shortcut (Ctrl + \)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key.toLowerCase() === 't') {
-        e.preventDefault(); // Prevent opening a new browser tab
+      // Listen for Ctrl + \
+      if (e.ctrlKey && e.key === '\\') {
+        e.preventDefault(); 
         setIsOpen((prev) => !prev);
       }
     };
@@ -41,7 +42,16 @@ export default function LiveLogsTerminal() {
   // 3. Auto-scroll to bottom
   useEffect(() => {
     if (isOpen) {
-      bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+      // If the terminal was just opened, we want to scroll instantly ('auto' behavior)
+      // If a new log just arrived while it was already open, we want 'smooth' behavior.
+      
+      // We can use a simple trick: if we delay it by 1ms, it allows the DOM to render 
+      // the new logs first before scrolling.
+      setTimeout(() => {
+        bottomRef.current?.scrollIntoView({ 
+          behavior: 'auto' // Change this from 'smooth' to 'auto' for instant snapping
+        });
+      }, 0);
     }
   }, [logs, isOpen]);
 
@@ -51,7 +61,7 @@ export default function LiveLogsTerminal() {
       <button 
         onClick={() => setIsOpen(true)}
         className="fixed bottom-4 left-4 bg-gray-800 text-green-400 p-3 rounded-full shadow-lg hover:bg-gray-700 opacity-50 hover:opacity-100 transition-opacity z-50 font-mono text-sm border border-gray-600"
-        title="Open Terminal (Ctrl+T)"
+        title="Open Terminal (Ctrl + \)"
       >
         &gt;_
       </button>
@@ -59,16 +69,17 @@ export default function LiveLogsTerminal() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 w-[600px] h-[400px] bg-gray-900/90 backdrop-blur-md rounded-lg shadow-2xl border border-gray-700 flex flex-col z-50 overflow-hidden text-sm">
+    // Changed classes here: inset-4 (full screen with 1rem gap on all sides)
+     <div className="fixed inset-4 bg-black/80 backdrop-blur-sm rounded-lg shadow-2xl border border-gray-700 flex flex-col z-50 overflow-hidden text-sm">
       
       {/* Terminal Header */}
-      <div className="flex justify-between items-center bg-gray-800 px-4 py-2 border-b border-gray-700 cursor-move">
+      <div className="flex justify-between items-center bg-gray-800 px-4 py-2 border-b border-gray-700">
         <div className="flex items-center space-x-2">
           <span className="text-gray-400 font-mono text-xs">root@router-automation:~</span>
         </div>
         <div className="flex items-center space-x-4">
-          <span className="text-gray-500 text-xs">Ctrl+T to toggle</span>
-          <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-white">✕</button>
+          <span className="text-gray-500 text-xs">Ctrl + \ to toggle</span>
+          <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-white px-2 py-1 rounded hover:bg-gray-700">✕</button>
         </div>
       </div>
 
@@ -81,7 +92,7 @@ export default function LiveLogsTerminal() {
             <div key={log.id} className="leading-tight">
               <span className="text-gray-500 mr-2">[{new Date(log.timestamp).toLocaleTimeString()}]</span>
               <span className={`
-                ${log.type === 'error' ? 'text-red-400' : ''}
+                ${log.type === 'error' ? 'text-red-400 font-bold' : ''}
                 ${log.type === 'warn' ? 'text-yellow-400' : ''}
                 ${log.type === 'info' ? 'text-green-400' : ''}
               `}>
