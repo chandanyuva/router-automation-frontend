@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
 import Login from './pages/Login';
-// We will build the Dashboard component in the next step
 import Inventory from './pages/Inventory'; 
 import AdminSettings from './pages/AdminSettings';
 
@@ -11,17 +11,20 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         
+        {/* Parent Route with Layout */}
         <Route path="/" element={
           <ProtectedRoute>
-            <Inventory />
+            <Layout />
           </ProtectedRoute>
-        } />
-        
-        <Route path="/admin" element={
-          <ProtectedRoute requiredRole="admin">
-            <AdminSettings />
-          </ProtectedRoute>
-        } />
+        }>
+          {/* Child Routes rendered inside the Layout's <Outlet /> */}
+          <Route index element={<Inventory />} />
+          <Route path="admin" element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminSettings />
+            </ProtectedRoute>
+          } />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

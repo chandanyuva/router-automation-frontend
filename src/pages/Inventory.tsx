@@ -1,20 +1,16 @@
 import { useState } from 'react';
-import { useAuth, } from '../hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
-import WifiStatusIndicator from '../components/WifiStatusIndicator';
+import { useAuth } from '../hooks/useAuth';
 import SwitchList from '../components/SwitchList';
 import RouterList from '../components/RouterList';
 import RouterDetail from '../components/RouterDetail';
-import WifiScanWidget from '../components/WifiScanWidget';
 import AddSwitchModal from '../components/AddSwitchModal';
 import AddRouterModal from '../components/AddRouterModal';
-import LiveLogsTerminal from '../components/LiveLogsTerminal';
 import { useWifiSocketListener } from '../hooks/useWifi';
 
 export default function Inventory() {
+  const { user } = useAuth();
+  
   useWifiSocketListener();                                                                              
-  const { logout ,user } = useAuth();
-  const navigate = useNavigate();
   // State to track user selection
   const [selectedSwitchId, setSelectedSwitchId] = useState<number | null>(null);
   const [selectedRouterId, setSelectedRouterId] = useState<number | null>(null);
@@ -22,37 +18,7 @@ export default function Inventory() {
   const [isAddRouterOpen, setIsAddRouterOpen] = useState(false);
 
   return (
-    <div className="flex flex-col h-screen">                                                        
-      {/* Header */}
-      <header className="bg-gray-800 text-white p-4 flex justify-between items-center">
-        {/* Left: Title */}
-        <div className="flex-1">
-          <h1 className="text-xl font-bold">Router Automation Inventory</h1>
-        </div>
-
-        {/* Center: Live Wi-Fi Status */}
-        <div className="flex-1 flex justify-center">
-          <WifiStatusIndicator />
-        </div>
-
-        {/* Right: Actions */}
-        <div className="flex-1 flex justify-end space-x-4">
-          {user?.role === 'admin' && (
-            <button 
-              onClick={() => navigate('/admin')} 
-              className="bg-blue-600 px-4 py-2 rounded hover:bg-blue-700 transition-colors"
-            >
-              Admin Settings
-            </button>
-          )}
-          <button 
-            onClick={async () => { await logout(); navigate('/login'); }} 
-            className="bg-red-500 px-4 py-2 rounded hover:bg-red-600 transition-colors"
-          >
-            Logout
-          </button>
-        </div>
-      </header>
+    <div className="flex flex-col h-screen">
 
       {/* Main 3-Column Layout */}
       <main className="flex-1 flex overflow-hidden">
@@ -114,11 +80,6 @@ export default function Inventory() {
         onClose={() => setIsAddRouterOpen(false)}
         selectedSwitchId={selectedSwitchId} // Pass down the selected switch!
       />
-
-      {/* Floating Scan Widget */}
-      <WifiScanWidget />
-      {/* Floating Terminal */}
-      <LiveLogsTerminal />
     </div>
   );
 }

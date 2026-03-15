@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useUsers, useRegisterUser, useUpdateUserRole, useDeleteUser } from '../hooks/useUsers';
 import { useAuth } from '../hooks/useAuth';
 
 export default function AdminSettings() {
-  const navigate = useNavigate();
   const { user: currentUser } = useAuth();
   
   const { data: users, isLoading } = useUsers();
@@ -37,16 +35,6 @@ export default function AdminSettings() {
 
   return (
     <div className="min-h-screen bg-gray-100 p-8">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-8 bg-white p-4 rounded shadow">
-        <h1 className="text-2xl font-bold">Admin Settings</h1>
-        <button 
-          onClick={() => navigate('/')} 
-          className="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600"
-        >
-          Back to Inventory
-        </button>
-      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Registration Form */}
