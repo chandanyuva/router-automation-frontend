@@ -39,3 +39,16 @@ export interface User {
   email: string;
   role: 'admin' | 'user';
 }
+
+export interface WifiStatus {
+  connected: boolean;
+  details: {
+    ssid: string;
+    bssid?: string;
+    signal?: string;
+    authentication?: string;
+    radio_type?: string;
+    band?: string;
+    channel?: string;
+  } | null;
+}

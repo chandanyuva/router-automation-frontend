@@ -1,73 +1,66 @@
-# React + TypeScript + Vite
+# Router Automation UI
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The frontend user interface for the Router Automation System. This application provides a modern, responsive dashboard to manage IoT switches, interact with routers, visualize live Wi-Fi adapter states, and monitor real-time backend hardware events.
 
-Currently, two official plugins are available:
+## Tech Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+This project is built with a modern React ecosystem:
 
-## React Compiler
+- **Framework:** React 18 with TypeScript
+- **Build Tool:** Vite
+- **Styling:** Tailwind CSS v4 (Zero-config)
+- **Routing:** React Router v6
+- **Data Fetching & Caching:** TanStack Query (React Query) v5
+- **Real-time Communication:** Socket.IO Client
+- **HTTP Client:** Axios (configured for HttpOnly JWT cookies)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Core Features
 
-## Expanding the ESLint configuration
+### 1. Authentication & Security
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **JWT Cookie Auth:** Secure login system that automatically handles HttpOnly cookies via Axios interceptors.
+- **Protected Routes:** Unauthenticated users are redirected to `/login`.
+- **Role-Based Access Control (RBAC):** Admin users have access to a dedicated settings page and specific destructive actions (e.g., deleting hardware) that are hidden from standard users.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### 2. Hardware Inventory Dashboard
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+A responsive, 3-column master-detail layout:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- **Column 1 (Switches):** Displays IoT NodeMCU switches. Features a "Power All" toggle to instantly cycle every router attached to a switch.
+- **Column 2 (Routers):** Dynamically filters and lists routers attached to the selected switch.
+- **Column 3 (Details):**
+    - Shows detailed router configuration.
+    - Individual Power ON/OFF toggles.
+    - Smart Wi-Fi Band selection (2.4GHz / 5GHz / 6GHz) that cross-references database SSIDs with live physical scan data to enable/disable connection buttons.
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### 3. Wi-Fi Management
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **Live Status Indicator:** A pulsating widget in the header that subscribes to WebSocket events to show the exact SSID and Signal Strength (%) the host machine is currently connected to.
+- **Scan Widget:** A floating action button that triggers a physical Wi-Fi scan and displays nearby networks, BSSIDs, bands, and security types.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+### 4. Live Logs Terminal (Power User Feature)
+
+- A semi-transparent, draggable "hacker" terminal overlaid on the UI.
+- **Global Shortcut:** Press `Ctrl + T` from anywhere in the app to toggle visibility.
+- **WebSocket Stream:** Listens to the `live-log` Socket.IO channel to display real-time, auto-scrolling terminal output from the backend (e.g., tracking the 20-second connection loop of the Windows Wi-Fi adapter).
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (v18+)
+- The `router-automation-backend` must be running locally on port 3000.
+
+### Installation
+
+1. Install dependencies:
+    ```bash
+    npm install
+    ```
+2. Start the Vite development server:
+   `npm run dev`
+3. Open your browser to http://localhost:5173.
+
+## Environment Notes
+
+`Because the backend interacts with the physical Windows netsh API, this frontend should be tested on a Windows host machine where the backend is running in a native PowerShell environment (not purely inside WSL). `

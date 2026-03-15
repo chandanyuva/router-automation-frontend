@@ -8,8 +8,11 @@ import RouterDetail from '../components/RouterDetail';
 import WifiScanWidget from '../components/WifiScanWidget';
 import AddSwitchModal from '../components/AddSwitchModal';
 import AddRouterModal from '../components/AddRouterModal';
+import LiveLogsTerminal from '../components/LiveLogsTerminal';
+import { useWifiSocketListener } from '../hooks/useWifi';
 
 export default function Inventory() {
+  useWifiSocketListener();                                                                              
   const { logout ,user } = useAuth();
   const navigate = useNavigate();
   // State to track user selection
@@ -19,7 +22,7 @@ export default function Inventory() {
   const [isAddRouterOpen, setIsAddRouterOpen] = useState(false);
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col h-screen">                                                        
       {/* Header */}
       <header className="bg-gray-800 text-white p-4 flex justify-between items-center">
         {/* Left: Title */}
@@ -114,6 +117,8 @@ export default function Inventory() {
 
       {/* Floating Scan Widget */}
       <WifiScanWidget />
+      {/* Floating Terminal */}
+      <LiveLogsTerminal />
     </div>
   );
 }

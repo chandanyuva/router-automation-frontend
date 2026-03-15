@@ -1,6 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../api/axios';
 import type { WifiStatus } from '../types';
+import { useSocket } from '../hooks/useSocket';
+import { useEffect } from 'react';
 
 export const useWifiStatus = () => {
   return useQuery({
@@ -9,9 +11,6 @@ export const useWifiStatus = () => {
       const res = await api.get<{ data: WifiStatus }>('/wifi/status');
       return res.data.data;
     },
-    // The magic here: This tells React Query to automatically fetch the status 
-    // every 5 seconds, keeping your UI in perfectly live sync with the backend!
-    refetchInterval: 5000, 
   });
 };
 
@@ -27,4 +26,24 @@ export const useDisconnectWifi = () => {
       queryClient.invalidateQueries({ queryKey: ['wifiStatus'] });
     },
   });
+};
+
+export const useWifiSocketListener = () => {
+  const { socket } = useSocket();
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleWifiStatus = (status: WifiStatus) => {
+      // Overwrite the React Query cache instantly when the backend pushes data
+      queryClient.setQueryData(['wifiStatus'], status);
+    };
+
+    socket.on('wifi-status', handleWifiStatus);
+
+    return () => {
+      socket.off('wifi-status', handleWifiStatus);
+    };
+  }, [socket, queryClient]);
 };
